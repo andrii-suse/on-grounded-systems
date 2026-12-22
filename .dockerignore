@@ -1,0 +1,2 @@
+# Ignore entire build context: Dockerfile builds reference environment strictly from upstream packages and git
+*
