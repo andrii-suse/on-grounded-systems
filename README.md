@@ -141,3 +141,9 @@ $ng/stop
 ## License
 
 This project and its manifestos are released under the [Creative Commons Attribution 4.0 International License (CC-BY-4.0)](LICENSE). You are free to share, copy, quote, adapt, and build upon this work, provided appropriate credit is given.
+
+---
+
+## Disclaimer
+
+*The views, patterns, and opinions expressed in this project represent the personal technical perspectives of the author(s) as individual open-source contributors, and do not necessarily represent the official position, architecture, or policy of SUSE or any other organization.*
