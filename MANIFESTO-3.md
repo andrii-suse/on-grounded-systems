@@ -27,7 +27,8 @@ We ask every engineering organization to uphold four standards:
    * **Public contracts & schemas:** Wire protocols, public APIs, and database schemas.
    * **Security & trust boundaries:** Authentication, authorization, cryptography, and input sanitization.
    * **Irreversible state & concurrency:** Destructive migrations, billing logic, locks, and async queues.
-   * **Architectural boundaries:** New external dependencies, core design patterns, and cross-domain coupling.
+   * **Architectural boundaries & critical paths:** Core design patterns, cross-domain coupling, and the localized hot-paths where algorithmic efficiency actually matters.
+   *(Note on Non-Functional Bugs: Humans are notoriously poor at spotting resource leaks or file descriptor exhaustion via line-by-line review. Delegate the detection of resource leaks and performance degradation to robust diagnostic tooling, profiling, and the warm workbench, reserving expensive human review budget for architecture and domain logic.)*
 4. **Autonomous self-healing over manual triage:** When a verification check fails, real failure signals—unfiltered logs, real wire status codes, and preserved runtime state—act as an unambiguous truth machine. Agents and engineers can inspect live failure artifacts with native tools (`psql`, `curl`, `strace`), isolate root causes, and autonomously iterate to a verified fix without human babysitting.
 
 ---

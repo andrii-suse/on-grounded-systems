@@ -227,3 +227,31 @@ Modern agentic architectures (documented by Anthropic, SWE-bench practitioners, 
 * **Verifier–Generator Asymmetry:** Generating functional code across an ambiguous problem space is computationally difficult and open-ended, but verifying whether a change satisfies a specification is fast, deterministic, and cheap.
 * **Direct Execution over Diff Skimming:** High-agency models cannot reliably self-correct by simply inspecting diffs; they require direct execution—running tests via Bash, capturing `stdout`/`stderr` from real daemons, and iteratively refining their solution.
 * **Safeguarding the Harness:** As agents optimize aggressively against test outcomes, human reviewers must guard the test boundary itself—ensuring agents do not loosen thresholds, skip tests, or alter assertion contracts to achieve a superficial green run.
+
+---
+
+### Pattern 6: Dual-Mode Execution (The "Golden Standard" Container)
+
+#### The Problem
+While unprivileged local execution gives developers maximum velocity, teams still need a deterministic "works on my machine" guarantee to reproduce subtle OS-level or dependency-specific bugs (e.g., differences between PostgreSQL versions or `libc` implementations).
+
+#### The Pattern
+Design the integration harness to execute natively by default, but support an optional **dual-mode wrapper** that executes the exact same test scripts inside a "golden standard" reference container.
+
+The harness scripts (`01-smoke.sh`, `make test`) remain completely ignorant of virtualization. Instead, a CI wrapper script detects when a reference image is requested, spawns the container, mounts the working tree, switches to an unprivileged user, and executes the test script inside.
+
+**Example Implementation (Dual-Mode Makefile):**
+```bash
+# Developer Fast-Path: Runs unprivileged directly on the host using native binaries
+test-local:
+	ENVIRON_TEST_IMAGE="local" bash t/01-smoke.sh
+
+# CI / Reproducibility Path: Runs the exact same script inside the reference container
+test-ci:
+	ENVIRON_TEST_IMAGE="alpine:latest" bash t/test-in-container.sh t/01-smoke.sh
+```
+
+**Why This Works:**
+1. **Developer Velocity:** The daily inner loop remains native, unprivileged, and container-free (Manifesto I).
+2. **CI Parity:** When a test fails on a specific OS, developers can trivially reproduce the CI environment locally using the wrapper (`make test-ci`), without having to build their own Dockerfiles or rewrite the test logic.
+3. **Concurrency & Port Isolation:** In highly concurrent, multi-tenant CI environments (shared runners), executing tests in the container natively isolates the network namespace. Hardcoded port offsets (Pattern 2) will never collide across concurrent CI jobs, avoiding `EADDRINUSE` failures.

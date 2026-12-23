@@ -10,7 +10,7 @@
 
 Let us be completely clear about scope:
 
-* **Unit tests belong in-process:** Fast in-memory unit tests (`make test`, `pytest`) are invaluable for verifying domain business logic, data models, and API schema validation. Keep them fast, lightweight, and local.
+* **Unit tests belong in-process:** Fast in-memory unit tests (`make test`, `pytest`) are invaluable for verifying domain business logic, data models, and API schema validation. Keep them fast, lightweight, and local. There should be strong reasoning to use them in straightforward interaction of complex services.
 * **System tests belong in release packaging:** Heavy deployment tests belong at the end of the release pipeline to verify RPM packaging, systemd hardening, and production deployments.
 
 **This manifesto addresses the missing middle: Functional Systems Integration.**

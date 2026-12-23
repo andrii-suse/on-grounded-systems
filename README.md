@@ -116,6 +116,7 @@ $ng/stop
 
 * Start with **[Manifesto I](MANIFESTO-1.md)**, **[Manifesto II](MANIFESTO-2.md)**, and **[Manifesto III](MANIFESTO-3.md)**.
 * Explore the architectural blueprints in **[PATTERNS.md](PATTERNS.md)**.
+* Read the **[FAQ](FAQ.md)** for common questions and practical clarifications.
 * Inspect **[andrii-suse/environ](https://github.com/andrii-suse/environ)** for a minimal, unprivileged Unix reference implementation of these Grounded Systems patterns built entirely on standard system tools (`bash`, `m4`).
 
 ---
