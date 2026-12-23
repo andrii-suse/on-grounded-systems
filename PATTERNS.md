@@ -22,6 +22,7 @@ $SLOT_DIR/ (e.g., pg1/, ng1/)
 ├── status        # Executable wrapper: asserts daemon and socket health
 ├── print_address # Executable wrapper: prints the dynamic socket path or host:port
 ├── sql / curl    # Tooling wrapper pre-wired to the slot's Unix domain socket
+├── .pid          # Active process ID written by the slot's start wrapper
 ├── etc/          # Generated service configs scoped strictly to $SLOT_DIR
 ├── dt/           # Isolated data store (PostgreSQL cluster, web root)
 └── log/          # STDOUT, STDERR, and service logs
@@ -50,23 +51,25 @@ $SLOT_DIR/ (e.g., pg1/, ng1/)
   * `$SLOT_DIR/print_address`: Prints the dynamically assigned socket path or `127.0.0.1:<port>`.
   * `$SLOT_DIR/sql`: Wraps `psql -P pager=off` pre-pointed at `PGHOST=$SLOT_DIR/dt`.
 
-#### The Lifecycle: Zero Teardown in Tests, Cleanup at Generation
+#### The Lifecycle: Clean on Entry, Warm on Exit
 
 A fundamental principle of grounded integration is that **test execution scripts do not tear down services**:
-1. **Zero Teardown in Tests:** When a test finishes (pass or fail), the service is not stopped and the directory is not deleted. The daemon remains running and idle in its slot, preserving live state for instant debugging or fast re-execution.
-2. **Cleanup at (Re)generation Time:**
+1. **Clean on Entry (State Isolation):** Test suites establish clean state *before* running—either by having the slot generator render a fresh data slate (`pg=$(environ pg1)`), or by running standard schema resets (`$pg/reset_db`, table truncations, or transactional rollbacks). This guarantees test repeatability and prevents state bleed.
+2. **Warm on Exit (Interactive Workbench):** When a test finishes (pass or fail), daemons are not stopped and slot directories are not deleted. Services remain running and idle in their slot, preserving runtime state, sockets, and logs for instant inspection with native tools (`$SLOT/sql`, `$SLOT/curl`, `tail`).
+3. **The CI Counterpart (Artifact Archiving):** In headless CI environments where live terminal debugging is not needed, test runners can exit immediately on failure (fail-fast), and the CI workflow simply archives the slot directory (`$SLOT/log/`, configs, runtime data) as build artifacts for post-run triage.
+4. **Cleanup at (Re)generation Time:**
    Cleanup occurs strictly when provisioning or resetting an environment (e.g., running `environ pg1`):
    * The generator checks if the target slot already exists.
    * If an active instance is present, the generator validates process identity (confirming the PID belongs to the expected daemon or verifying socket responsiveness) and runs the slot’s own `$SLOT/stop` wrapper (and any nested subsystem stop scripts) to cleanly shut down daemons and release locks without targeting recycled PIDs.
    * Only *after* the running processes have safely exited does the generator remove obsolete files and render fresh templates and data trees.
-3. **On-Demand Shutdown:** If a developer or CI job ever wants to stop services manually, they simply run `$SLOT/stop`.
+5. **On-Demand Shutdown:** If a developer or CI job ever wants to stop services manually, they simply run `$SLOT/stop`.
 
 ---
 
 ### Pattern 2: Multi-Daemon Topologies on a Single Host
 
 #### The Problem
-Integration suites often require testing network coordination among multiple interacting services (e.g., an API gateway, multiple upstream regional mirrors, and a shared database). Teams commonly reach for Docker Compose or Kubernetes, which adds initialization latency, networking virtualization quirks, and opaque container boundaries.
+Integration suites often require testing network coordination among multiple interacting services (e.g., an API gateway, multiple upstream regional mirrors, and a shared database). Teams commonly reach for Docker Compose or Kubernetes, which introduces configuration overhead, networking virtualization quirks, and opaque container boundaries.
 
 #### The Pattern
 Run multiple discrete daemon instances simultaneously on the same host by assigning isolated slot directories and deterministic port/socket offsets.
@@ -85,6 +88,17 @@ Host / Workstation
 * **Unix Domain Sockets:** When public network ports are not strictly necessary, communicating over Unix domain sockets (`$SLOT_DIR/*.sock` or `$SLOT_DIR/dt`) guarantees zero port collisions across concurrent test runs.
   * *POSIX Socket Path Limit:* Note that `sockaddr_un.sun_path` is limited by the kernel to 108 bytes on Linux and 104 bytes on macOS/BSD. In deep CI checkout paths (e.g., long runner work directories), place or symlink socket directories into `/tmp/` (e.g., `/tmp/slots/`) to avoid `ENAMETOOLONG` bind failures.
 * **Hierarchical / Nested Slots:** For multi-tier topologies (e.g., an application daemon requiring a dedicated database), dependent services can simply be nested within the parent slot directory (`$SLOT/db/`). The parent slot's wrappers orchestrate the lifecycle of both services without external compose tooling.
+
+#### Concurrency & Collision Avoidance Without Containers
+Teams often assume container network namespaces are required to run concurrent test jobs on shared CI runners. Grounded systems achieve complete concurrency without container virtualization:
+* **Per-Run Slot Roots:** Each concurrent job sets a unique working directory root (e.g., `WORK_DIR=/tmp/job-$CI_JOB_ID`), completely isolating configs, locks, and data paths.
+* **Unix Domain Sockets by Default:** Because Unix sockets live in the filesystem namespace under the per-run root (`/tmp/job-$CI_JOB_ID/pg.sock`), concurrent jobs never suffer port conflicts.
+* **Safe TCP Port Allocation:** When services must bind to TCP, jobs either:
+  1. Use deterministic worker offsets: `PORT = BASE_PORT + (WORKER_INDEX * OFFSET)`
+  2. Bind dynamically to ephemeral port 0 and publish the assigned port via `$SLOT/print_address`.
+
+#### Empirical Grounding: The 3-Node Boundary
+Systems teams often assume integration testing requires sprawling staging clusters or heavy container orchestrators. However, empirical systems research by Yuan et al. (USENIX OSDI '14, *Simple Testing Can Prevent Most Critical Failures*) analyzing 198 production distributed-system failures revealed that **98% of catastrophic failures reproduce on no more than 3 nodes** (and 84% on no more than 2). Running 2 or 3 lightweight daemon slots (`mc1/`, `mc2/`, `pg1/`) on a single host catches the vast majority of cross-node wire bugs, network partitions, and protocol synchronization defects without the operational overhead of a multi-node VM cluster.
 
 ---
 
@@ -148,7 +162,9 @@ Unify automated test verification and interactive debugging into the exact same 
                  ┌─────────────────┴─────────────────┐
                  ▼                                   ▼
       [Automated Test Harness]            [Interactive Debugging]
-      curl -Is $SVC/status | grep 200     $SVC/curl -Is /status
+      curl -sf -o /dev/null \             $SVC/curl -Is /status
+        -w "%{http_code}" \
+        $SVC/status | grep 200
       $SVC/db/sql "SELECT count(*)..."    $SVC/db/sql "SELECT count(*)..."
 ```
 
@@ -163,8 +179,12 @@ pg=$(environ pg1)
 $pg/start
 $pg/create_db mytest
 
+# Seed test schema and insert verification fixture
+$pg/sql "CREATE TABLE IF NOT EXISTS nodes (id serial, status text);
+         INSERT INTO nodes (status) VALUES ('ready');"
+
 # Automated assertions using native slot wrappers
-$pg/sql "SELECT status FROM nodes" | grep "ready"
+$pg/sql "SELECT status FROM nodes WHERE id = 1" | grep "ready"
 
 # The test exits here without tearing down.
 # Services remain RUNNING and IDLE in pg1/.
@@ -252,6 +272,23 @@ test-ci:
 ```
 
 **Why This Works:**
-1. **Developer Velocity:** The daily inner loop remains native, unprivileged, and container-free (Manifesto I).
+1. **Developer Velocity:** The daily inner loop remains native, unprivileged, and free of mandatory container rebuilds (Manifesto I).
 2. **CI Parity:** When a test fails on a specific OS, developers can trivially reproduce the CI environment locally using the wrapper (`make test-ci`), without having to build their own Dockerfiles or rewrite the test logic.
-3. **Concurrency & Port Isolation:** In highly concurrent, multi-tenant CI environments (shared runners), executing tests in the container natively isolates the network namespace. Hardcoded port offsets (Pattern 2) will never collide across concurrent CI jobs, avoiding `EADDRINUSE` failures.
+3. **Containerized CI Compatibility:** In shared, containerized CI environments, executing tests inside the container gives teams isolated network namespaces while running the exact same test scripts that developers execute locally.
+
+---
+
+### Scope & Template Intent: What Grounded Harnesses Prove (and What They Don't)
+
+#### What Grounded Functional Harnesses Prove
+* **Wire Protocol & Schema Fidelity:** Services communicate using real network sockets, HTTP/REST framing, SQL serialization, and CLI subprocess forks. Passing suites prove that real daemons interact as expected without synthetic mock drift.
+* **Service Lifecycle & Process Coordination:** Multi-service startup order, socket readiness polling, signal propagation, and graceful shutdowns are tested against real operating system processes.
+
+#### Template Developer Intent: Durability, Auth, and TLS
+A common misconception is that local integration testing cannot test production-grade configurations. Because Grounded Systems tests real binaries, **configuration fidelity is entirely in the hands of the template developer**:
+* **Speed vs. Durability (`fsync`):** If sub-second execution speed is paramount for rapid inner loops, template authors can configure PostgreSQL with `fsync=off` or mount slot data directories on `tmpfs`. However, if a feature specifically exercises WAL flushes, disk crash-recovery, or durability under power failure, template authors fit their templates accordingly—generating slots with `fsync=on` and synchronous commits enabled.
+* **Network Paths & Encryption (TLS):** For functional business logic, binding unencrypted Unix domain sockets or loopback ports minimizes overhead and eliminates port collisions. If mTLS handshakes, certificate rotation, or OAuth token flows are under test, slot templates are parameterized to generate and bind real certificates.
+
+#### What Local Integration Leaves for Later Pipeline Stages
+* **Release Packaging & OS Hardening:** Running daemons as an unprivileged local user does not exercise production packaging (RPM/DEB post-install scripts), systemd service unit cgroups, PAM authentication, or kernel SELinux/AppArmor profiles. These checks belong in staging and release pipelines.
+* **Third-Party Closed SaaS:** Boundaries against proprietary external cloud APIs (Stripe, Twilio, AWS) where no local binary exists naturally require wire-level stubs, recording proxies, or tested fakes.

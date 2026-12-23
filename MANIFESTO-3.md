@@ -8,15 +8,16 @@
 
 ---
 
-Manifesto I gave us unprivileged, container-free local execution. Manifesto II grounded that execution in real binaries, durable POSIX primitives, and warm workbenches. Together, they unlock the only rational way to work with AI at scale: **stop wasting senior engineering hours auditing every minimal AI decision, and invest that leverage into executable proof.**
+Manifesto I gave us unprivileged local execution without mandatory containers. Manifesto II grounded that execution in real binaries, durable POSIX primitives, and warm workbenches. Together, they unlock a sustainable, high-leverage way to work with AI at scale: **stop wasting senior engineering hours auditing every minimal AI decision, and invest that leverage into executable proof.**
 
-When teams rely on human reviewers to catch regressions across massive generated diffs, they fall into an **O(n) verification tax**—human review time and cognitive fatigue scale linearly with every line ($n$) an AI generates. Decades of empirical research on peer code review (such as the landmark Cisco/SmartBear study across 3.2 million lines of code) show that human defect detection collapses once diffs exceed 200–400 lines of code. Attempting to police AI-generated diffs line-by-line is an unsustainable cognitive illusion.
+When teams rely on human reviewers to catch regressions across massive generated diffs, they fall into an **O(n) verification tax**—human review time and cognitive fatigue scale linearly with every line ($n$) an AI generates. Without an automated check to run, an agent stops when its work merely *looks* done—turning the human engineer into a slow, manual integration test suite. Decades of empirical research on peer code review (such as the landmark Cisco/SmartBear study across 3.2 million lines of code) show that human defect detection collapses once diffs exceed 200–400 lines of code. Attempting to police AI-generated diffs line-by-line is an unsustainable cognitive illusion.
 
-Real confidence comes from **O(1) verification**:
-* **CapEx vs. OpEx:** Building a grounded, real-primitive integration harness and establishing rigorous static analysis is an upfront investment (CapEx) that every serious project requires anyway. 
-* **Constant Marginal Review Time:** Once in place, mechanical guarantees—syntax, typing, schema contracts, and runtime wire regressions—are enforced entirely by deterministic machines. This transforms the marginal cost of verifying new code (OpEx) from an unsustainable $O(n)$ line-by-line audit into an **$O(1)$ boundary check**—confirming automated gates pass, and reserving human scrutiny exclusively for high-blast-radius system perimeters.
+Real confidence comes from **O(1) boundary verification**:
+* **The OpEx Trap of Code Review:** Treating human review as the primary quality gate turns senior engineers into manual, recurring operational expenses (OpEx). If code generation increases 5x, your review burden increases 5x. Senior engineers burn hours pedantically auditing syntax and mechanical regressions across massive diffs—a recurring cognitive tax that leaves no permanent asset behind.
+* **The CapEx Shift to Proof Harnesses:** Reallocating that engineering time upfront into building a grounded, real-primitive integration harness and rigorous static checks represents a capital expenditure (CapEx). It produces a durable, compounding system asset. Once built, the marginal cost of verifying new code drops to near-zero ($O(1)$), executed tirelessly by deterministic machines.
+* **Reviewing Boundaries, Not Diff Volume:** Software will always have problems. The mindset is not to chase impossible guarantees through pedantic line-by-line review, but to invest in convenient ways to reproduce problems and prove that software works in particular scenarios. Automated harnesses validate wire contracts and catch mechanical regressions, but passing tests do not prove business intent or architectural soundness. Human review effort therefore decouples from raw diff size ($n$) and tracks exclusively **boundary-touching changes** (straightforwardly flagged via path filters and diff gates on APIs, migrations, auth, and test suites themselves).
 
-As Google Cloud’s DORA research (*State of AI-assisted Software Development*) demonstrates, AI acts as an **amplifier**: in teams where automated verification and CI/CD pipelines lag behind code generation, AI simply magnifies delivery instability, change failure rates, and review fatigue. True velocity requires what leading AI toolmakers term **closed-loop automated verification**—shifting human engineering leverage from line-by-line babysitting to building grounded, deterministic gates.
+As Google Cloud’s DORA research (*State of AI-assisted Software Development*) demonstrates at an organizational level, AI acts as an **amplifier**: in teams where automated verification and CI/CD pipelines lag behind code generation, AI simply magnifies delivery instability, change failure rates, and review fatigue. True velocity requires what leading AI toolmakers term **closed-loop automated verification**—shifting human engineering leverage from line-by-line babysitting to building grounded, deterministic gates.
 
 We ask every engineering organization to uphold four standards:
 
@@ -35,14 +36,14 @@ We ask every engineering organization to uphold four standards:
 
 ## Empirical Grounding & Precedents
 
-1. **The AI Amplification Effect & CI Prerequisites**  
-   * **Google Cloud DORA (*State of AI-assisted Software Development* & *ROI of AI-assisted Software Development*):** Demonstrates that AI adoption without robust CI/CD and automated integration testing increases delivery instability and rework. AI amplifies underlying pipeline maturity; robust verification is a prerequisite to capturing AI ROI.
+1. **The AI Amplification Effect on Delivery Stability**  
+   * **Google Cloud DORA (*2024 Accelerate State of DevOps Report* & *2025 State of AI-assisted Software Development*):** Macro-level organizational research demonstrating that AI adoption without robust CI/CD and automated integration testing correlates with decreased software delivery stability and increased rework. AI amplifies underlying pipeline maturity; deterministic verification gates are a prerequisite to capturing AI ROI.
 2. **Cognitive Limits of Line-by-Line Code Review**  
    * **Cisco / SmartBear Code Review Study (*Best Kept Secrets of Peer Code Review*):** Empirical study across 2,500 reviews and 3.2M LOC demonstrating that defect detection rates peak under 200–400 LOC and collapse when reviewing large diffs or inspecting faster than 400–500 LOC/hr.
 3. **Boundary Verification vs. Line-by-Line Babysitting**  
    * **Nicolas Fränkel (*On reviewing AI-generated code* & *My AI-guardrails for JVM projects*):** Argues that reviewing code line-by-line was only ever a proxy for guarantees; automated harnesses must enforce mechanical properties and contract tests, while human review concentrates strictly on business specifications, system boundaries, and irreversible state mutations.
 4. **Automated Verification Loops in Agentic Engineering**  
-   * **Anthropic Research & SWE-bench Tooling:** Documents that autonomous agent capability relies on *automated verification loops* (verifier-generator asymmetry). Agents thrive when given direct execution environments (Bash, fast test suites, live stdout/stderr) to self-correct, provided test suites are strictly protected against reward-hacking.
+   * **Anthropic Research & SWE-bench Tooling (*Building Effective Agents* & SWE-bench Verified):** Documents that autonomous agent capability relies on empirical verification loops—agents thrive when given direct execution environments (Bash, fast test suites, live stdout/stderr) to iteratively evaluate environmental ground truth and self-correct against automated test gates.
 
 ---
 
