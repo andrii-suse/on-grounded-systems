@@ -33,16 +33,16 @@ The core principles of Grounded Systems are articulated across three foundationa
 | Manifesto | Operational Scope | The Industry Trap | The Grounded Alternative |
 | :--- | :--- | :--- | :--- |
 | **[Manifesto I](MANIFESTO-1.md)** | **Host & Process** | Mandatory elevated privileges, virtualization opacity, rebuild taxes | 100% unprivileged execution, direct `gdb`/`strace`, directory containment |
-| **[Manifesto II](MANIFESTO-2.md)** | **Systems Integration** | In-memory mocks, drifting fakes, boolean wipeout runners | Real unmodified binaries (`postgres`, `git`), single lingua franca, warm workbench |
+| **[Manifesto II](MANIFESTO-2.md)** | **Systems Integration** | Captive test runners, in-memory mocks, boolean wipeouts | Autonomous first-class workbench, real binaries, zero runtime complexity |
 | **[Manifesto III](MANIFESTO-3.md)** | **AI Scale & Review** | $O(n)$ line-by-line manual PR auditing ($n$ = diff size), agent reward-hacking | $O(1)$ boundary verification (review effort tracking boundary changes rather than diff volume), closed loops, blast-radius gates |
 
-### [Manifesto I: The Right to Debug Outside the Container](MANIFESTO-1.md)
-* **Core Principle:** *Containers are a delivery and runtime isolation tool—not a mandatory debugging environment.*
-* **Focus:** 100% unprivileged execution, zero host pollution, preserving direct process access, and debugging in a familiar, customized environment without forcing elevated privileges.
+### [Manifesto I: Against the Epistemic Prison in Software Engineering](MANIFESTO-1.md)
+* **Core Principle:** *Containers are a delivery and packaging format—not an epistemic boundary for systems discovery.*
+* **Focus:** 100% unprivileged execution, zero host pollution, direct process visibility, and systems discovery and troubleshooting without mandatory container boundaries.
 
 ### [Manifesto II: In Defense of Grounded Systems](MANIFESTO-2.md)
-* **Core Principle:** *A multi-service integration harness must never become an alternate reality that separates developers from how real users and operators run the software.*
-* **Focus:** Solving the "missing middle" (functional integration testing), eliminating mock drift and implementation coupling (grounded in empirical research from Spadini et al. and Google's *Test Doubles* hierarchy), running real unmodified binaries (`sshd`, `postgres`, `git`), and preserving the "warm workbench."
+* **Core Principle:** *Multi-service integration must not be held captive by monolithic test runners. It must be an autonomous, first-class workbench with zero runtime moving parts.*
+* **Focus:** Scenario verifiability over static test coverage, autonomous first-class workbenches, ground-truth boundaries over synthetic doubles, zero runtime complexity, and the compounding dividends of universal operational fluency and one-click verifiable bug reports.
 
 ### [Manifesto III: The Right to High-Freedom Automation](MANIFESTO-3.md)
 * **Core Principle:** *The bottleneck of software engineering is no longer writing code—it is proving that real systems still work.*
@@ -134,6 +134,7 @@ $ng/stop
 * Start with **[Manifesto I](MANIFESTO-1.md)**, **[Manifesto II](MANIFESTO-2.md)**, and **[Manifesto III](MANIFESTO-3.md)**.
 * Explore the architectural blueprints in **[PATTERNS.md](PATTERNS.md)**.
 * Read the **[FAQ](FAQ.md)** for common questions and practical clarifications.
+* Review **[CTO Evaluation Hints](CTO_EVALUATION_HINTS.md)** for executive heuristics on cross-project fluency and team incentives.
 * Inspect **[andrii-suse/environ](https://github.com/andrii-suse/environ)** for a minimal, unprivileged Unix reference implementation of these Grounded Systems patterns built entirely on standard system tools (`bash`, `m4`).
 
 ---

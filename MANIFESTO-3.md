@@ -50,4 +50,4 @@ We ask every engineering organization to uphold four standards:
 *Signed,*  
 *Everyone who realized that reviewing a 1,500-line AI diff by hand is just being a slow, expensive integration test suite.*
 
-*(See also: **[MANIFESTO-1.md](MANIFESTO-1.md)** — The Right to Debug Outside the Container; **[MANIFESTO-2.md](MANIFESTO-2.md)** — In Defense of Grounded Systems; **[PATTERNS.md](PATTERNS.md)** — Architectural Patterns)*
+*(See also: **[MANIFESTO-1.md](MANIFESTO-1.md)** — Against the Epistemic Prison in Software Engineering; **[MANIFESTO-2.md](MANIFESTO-2.md)** — In Defense of Grounded Systems; **[PATTERNS.md](PATTERNS.md)** — Architectural Patterns)*

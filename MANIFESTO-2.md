@@ -1,50 +1,87 @@
 # Manifesto II: In Defense of Grounded Systems
-## The Right to Real Primitives in Systems Integration
+## The First-Class Workbench & Scenario Verifiability
 
-> ### **No synthetic cocoons. No drifting test libraries. No wall between developers and users.**
+> ### **No captive services. No runtime complexity tax. Ground truth on the wire.**
 >
-> We, the undersigned engineers, assert a simple principle:  
-> **A multi-service integration harness must never become an alternate reality that separates developers from how real users and operators run the software.**
+> We assert a simple principle:  
+> **Multi-service integration must not be held captive by monolithic test runners. It must be an autonomous, first-class workbench with zero runtime moving parts.**
 
 ---
 
 Let us be completely clear about scope:
 
-* **Unit tests belong in-process:** Fast in-memory unit tests (`make test`, `pytest`) are invaluable for verifying domain business logic, data models, and schema validation. Keep them fast, lightweight, and local. But simulating cross-service wire interactions with in-memory mocks should be an exception requiring strong justification, not the default architecture.
-* **System tests belong in release packaging:** Heavy deployment tests belong at the end of the release pipeline to verify RPM packaging, systemd hardening, and production deployments.
+* **Unit tests belong in-process:** Fast in-memory unit tests (`make test`, `pytest`) are invaluable for verifying pure domain logic, data models, and schema validation. Keep them fast, lightweight, and local.
+* **System tests belong in release packaging:** Heavy deployment tests belong at the end of the release pipeline to verify final packaging, systemd hardening, and production deployments.
 
 **This manifesto addresses the missing middle: Functional Systems Integration.**
 
-When services cross process, network, and socket boundaries—like OpenSSH dispatching shells, Git forking hooks, and daemons communicating over Unix domain sockets—modern engineering routinely makes a fatal mistake: it attempts to simulate operating system boundaries using in-memory mocks and sprawling test-runner plugins.
+---
 
-Empirical research on testing practices (such as Spadini et al.) demonstrates that test doubles introduce substantial maintenance debt and behavioral divergence: mocked dependencies risk drifting out of sync with evolving real implementations while production software fails on real wire protocols, serialization schemas, and socket handshakes.
+## The Fallacy of "Full Integration Coverage"
 
-When integration harnesses substitute mocks for real systems, they build a high wall between developers and users:
-- The mocked integration suite is 100% green, but the software fails on the wire.
-- Developers and operators speak completely different languages—mock fixture objects vs. real CLI commands and wire protocols.
-- Teams spend days debugging test runner quirks, signal handling edge cases, and package lockfile churn that have nothing to do with product code.
+In unit testing, teams chase high code coverage because pure functions and local schemas are bounded. But in multi-service distributed systems, reality presents a combinatorial explosion:
 
-We ask every project to ground multi-service integration in durable systems primitives:
+$$\text{Topologies} = (\text{Service Versions}) \times (\text{Configurations}) \times (\text{Topology Shapes}) \times (\text{Replication States})$$
 
-1. **Ground truth over synthetic mocks:** Real cross-boundary behavior—subprocess forks, Unix domain sockets, and wire-protocol framing—cannot be simulated by in-process mocks. Follow the industry-standard hierarchy formalized in *Software Engineering at Google* (Chapter 13: *Test Doubles*): prefer real implementations whenever dependencies can be run fast and deterministically; use tested fakes when real implementations are infeasible; and treat mock/stub interaction testing as a constrained fallback. Verify systems against real, unmodified binaries (`sshd`, `postgres`, `git`).
-2. **Zero dependency treadmill:** An integration harness should not bloat `pyproject.toml`, churn lockfiles, or introduce fragile runtime DSLs. By shifting configuration and path resolution into template generation, runtime execution is stripped of complex shell abstractions—leaving only transparent, direct invocations of system binaries that have decades of backward-compatible stability.
-3. **A single lingua franca:** The commands used to diagnose an issue interactively in a terminal must be the exact same grounded primitives that run in automated verification and production troubleshooting (`curl`, `psql`, `git`, `ssh`). When testing harnesses wrap wire interactions in proprietary test-double objects or runner-specific DSLs, operators and developers lose the ability to communicate using shared, executable reality. This lingua franca does not end at the repo boundary: it establishes an invariant operational contract across every codebase that aligns with it, turning heterogeneous multi-service ecosystems into instantly familiar, composable territory.
-4. **The warm workbench over boolean wipeouts:** A test runner's job is to compute a boolean and wipe state. An engineer's job is to diagnose and build. When a verification step fails, daemons, sockets, and databases must stay warm and accessible for immediate triage with native tools (`psql`, `curl`).
+Attempting to achieve "full integration coverage" across this infinite universe using pre-baked, monolithic test suites is a mathematical illusion. When production incidents, edge-case migrations, or version skews occur in unexpected configurations, rigid test harnesses break down.
+
+The true benchmark of an engineering system is not static test coverage—it is **scenario verifiability**: how quickly, cheaply, and transparently an engineer can compose, script, and verify an arbitrary multi-service topology.
+
+---
+
+## The Core Architectural Standards
+
+### 1. The Autonomous Workbench Over Harness Captivity
+In traditional integration architectures, services exist solely as captive child processes subordinate to a proprietary test runner. The moment an engineer needs to explore custom version skews, inject live diagnostics, or test an upstream patch, the harness resists because it was designed strictly to compute a pass/fail boolean rather than facilitate systems exploration.
+
+Grounded Systems inverts this relationship:
+* **The workbench exists first:** A multi-service topology is an autonomous, directory-scoped Unix environment that developers can interact with, inspect, and script directly.
+* **Tests are just clients:** Automated verification suites are straightforward scripts executing against that live workbench using standard POSIX commands.
+* **State remains warm:** Because the workbench outlives transient test scripts, daemons, sockets, and databases remain warm and accessible on failure for immediate triage with native tools.
+
+### 2. Ground-Truth Boundaries Over Drifting Doubles
+Cross-process boundaries—sockets, subprocess forks, and wire-protocol framing—demand ground truth. In-process test doubles couple verification to internal method signatures and inevitably drift from evolving production implementations, creating false confidence where test suites pass while real systems fail on the wire.
+
+Following the industry-standard test-doubles hierarchy, integration harnesses must verify software against real, unmodified binaries running on real operating system sockets. When native binaries initialize in milliseconds under user space, the justification for synthetic in-memory mocks evaporates.
+
+### 3. Zero Runtime Complexity
+Local multi-service environments should never introduce active runtime failure domains—no background supervisor daemons, no manager processes, and no sprawling test plugins. These runtime layers inevitably leak orphaned processes, mismanage signal traps, and restrict configuration flexibility.
+
+Grounded Systems shifts path resolution, port calculation, and daemon configuration entirely to **template generation time**. At runtime, there are:
+* **Zero background daemons:** Once rendered, no supervisor or background management engine runs.
+* **Zero runtime DSLs:** Control wrappers directly invoke native system binaries (`pg_ctl`, `nginx`, `git`).
+* **Zero moving parts:** Communication flows over unprivileged filesystem Unix domain sockets.
+
+---
+
+## The Compounding Dividends
+
+When an architecture aligns with operating system primitives instead of fighting them, the emergent bonuses quickly eclipse the original testing goal:
+
+* **The Universal Lingua Franca:** Because verification executes via standard CLI commands rather than situational test DSLs (`curl`, `psql`, `git`, `ssh`), automated test scripts accidentally become **executable references** for operator runbooks and user manuals. What passes in CI is directly runnable in a shell.
+* **Cross-Project Fluency:** By exposing a uniform, predictable operational contract across all services regardless of programming language or framework, idiosyncratic repository onboarding vanishes. An engineer or agent fluent in one project is instantly fluent across every grounded repository in the organization.
+* **One-Click Verifiable Bug Reports:** Anyone who discovers an edge-case defect can submit a self-contained, five-line script that reproduces the issue against the grounded workbench. Maintainers can execute, inspect, and verify the failure instantly with zero environment setup friction.
 
 ---
 
 ## Empirical Grounding & Precedents
 
-1. **Mock Maintenance Burden & Implementation Coupling**  
-   * **Spadini et al. (IEEE/ACM MSR 2017 — *To Mock or Not to Mock? An Empirical Study on Mocking Practices*):** Mining over 2,000 test dependencies and surveying professional developers revealed that keeping mocks synchronized with evolving dependencies is a primary testing challenge—frequently creating a false sense of security where tests pass against divergent mock behavior—while tightly coupling tests to internal implementation details rather than public contracts.
-2. **Real Implementations First Hierarchy**  
-   * **Google Engineering Practice (*Software Engineering at Google*, O'Reilly):** Formalized the testing mandate (Chapter 13: *Test Doubles*) directing engineers to prioritize real implementations over test doubles wherever dependencies can be run fast and deterministically, noting that overuse of mocking frameworks causes tests to fall out of sync with production code and impedes refactoring.
-3. **Multi-Node Failures Manifest at Small Scale**  
-   * **Yuan et al. (USENIX OSDI 2014 — *Simple Testing Can Prevent Most Critical Failures*):** An empirical study of 198 production distributed-system failures demonstrating that 98% of catastrophic failures can be reproduced on 3 or fewer nodes (and 84% on no more than 2). Multi-service integration does not require massive cloud clusters; small, multi-instance topologies on a single host catch the overwhelming majority of cross-node wire bugs.
+1. **Mock Maintenance Burden & Implementation Coupling (Spadini et al., IEEE/ACM MSR 2017)**  
+   *To Mock or Not to Mock? An Empirical Study on Mocking Practices*: Mining over 2,000 test dependencies demonstrated that test doubles introduce significant maintenance debt, frequently drift out of sync with production contracts, and couple tests tightly to internal implementation details rather than public contracts.
+
+2. **Real Implementations First Hierarchy (Google Engineering Practice, *Software Engineering at Google*)**  
+   Formalized the testing mandate (Chapter 13: *Test Doubles*) directing engineers to prioritize real implementations over test doubles wherever dependencies can be run fast and deterministically, noting that overuse of mocking frameworks causes tests to fall out of sync with production code and impedes refactoring.
+
+3. **Catastrophic Failures Manifest at Small Scale (Yuan et al., USENIX OSDI 2014)**  
+   *Simple Testing Can Prevent Most Critical Failures*: An empirical study of 198 production distributed-system failures proving that 98% of catastrophic defects reproduce on 3 or fewer nodes (and 84% on $\le 2$). Multi-service integration does not require heavy, complex clusters; small, multi-instance topologies on a single host catch the overwhelming majority of cross-node wire bugs.
+
+---
+
+*Services belong to the engineer, not the test runner. Generate statically. Execute directly. Ground the workbench.*
 
 ---
 
 *Signed,*  
 *Everyone who has ever spent three days debugging their test runner while production was broken on the wire.*
 
-*(See also: **[MANIFESTO-1.md](MANIFESTO-1.md)** — The Right to Debug Outside the Container; **[MANIFESTO-3.md](MANIFESTO-3.md)** — The Right to High-Freedom Automation; **[PATTERNS.md](PATTERNS.md)** — Architectural Patterns)*
+*(See also: **[MANIFESTO-1.md](MANIFESTO-1.md)** — Against the Epistemic Prison in Software Engineering; **[MANIFESTO-3.md](MANIFESTO-3.md)** — The Right to High-Freedom Automation; **[PATTERNS.md](PATTERNS.md)** — Architectural Patterns)*
