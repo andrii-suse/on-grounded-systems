@@ -134,7 +134,7 @@ $ng/stop
 * Start with **[Manifesto I](MANIFESTO-1.md)**, **[Manifesto II](MANIFESTO-2.md)**, and **[Manifesto III](MANIFESTO-3.md)**.
 * Explore the architectural blueprints in **[PATTERNS.md](PATTERNS.md)**.
 * Read the **[FAQ](FAQ.md)** for common questions and practical clarifications.
-* Review **[CTO Evaluation Hints](CTO_EVALUATION_HINTS.md)** for executive heuristics on cross-project fluency and team incentives.
+* Review **[CTO Hints on AI ROI](CTO_HINTS_ON_AI_ROI.md)** for executive heuristics on unlocking autonomous agent velocity through noise-free verification and topology freedom.
 * Inspect **[andrii-suse/environ](https://github.com/andrii-suse/environ)** for a minimal, unprivileged Unix reference implementation of these Grounded Systems patterns built entirely on standard system tools (`bash`, `m4`).
 
 ---

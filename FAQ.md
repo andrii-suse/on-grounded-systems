@@ -43,3 +43,11 @@ Grounded Systems decouples binary acquisition from test execution. Developers ar
 
 **10. Isn't using `m4` for templating archaic and adding unnecessary complexity?**
 In the reference implementation (`environ`), `m4` is used purely as a ubiquitous, zero-dependency tool for basic string replacement. The templates themselves are simple wrappers around the standard commands (`pg_ctl`, `nginx`, `curl`) that developers already use. There is no complex macro programming involved; it simply injects dynamic runtime paths (such as slot directories and ports) into plain shell scripts, ensuring the harness remains lightweight without requiring heavy external dependencies.
+
+**11. My team uses macOS or Windows laptops. Does Grounded Systems require everyone to switch to Linux?**
+No. Grounded Systems is an architectural pattern, not an operating system mandate:
+
+* **For native Windows or macOS development:** The pattern works directly on the host OS—confining service instances to isolated directory slots using unprivileged control wrappers (e.g. PowerShell scripts on Windows or shell scripts on macOS) and communicating via loopback ports, Unix sockets, or named pipes, completely free of container runtimes or administrative elevation.
+* **For Linux-targeted services developed on macOS or Windows:** Using a lightweight virtual machine or devcontainer (WSL2, OrbStack, Lima) is a standard way to bridge kernel boundaries. The crucial distinction is what happens inside that environment: instead of running nested container runtimes and synthetic bridge networks, services run directly as unprivileged directory slots (`pg1/`, `ng1/`).
+
+Developers on any host platform retain sub-second daemon startup, direct access to logs and sockets, and the freedom to inspect and test arbitrary topologies without container-in-container friction.

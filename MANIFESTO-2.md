@@ -17,6 +17,18 @@ Let us be completely clear about scope:
 
 ---
 
+### The Unit Test Illusion
+
+To the engineer who says: *“We don’t need a multi-service workbench because we have 100% unit test coverage”*:
+
+> **Unit tests prove that your code agrees with your assumptions. A grounded workbench proves that your software survives contact with reality.**
+
+In-memory mocks verify internal syntax against frozen beliefs; they tell you nothing about TCP framing, connection pool saturation, signal cascades, or lock contention on the wire.
+
+If you cannot spin up your service and its immediate dependencies in unprivileged user space, you do not own your system—you are merely writing script logic for an opaque runtime that you cannot observe or verify.
+
+---
+
 ## The Fallacy of "Full Integration Coverage"
 
 In unit testing, teams chase high code coverage because pure functions and local schemas are bounded. But in multi-service distributed systems, reality presents a combinatorial explosion:
