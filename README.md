@@ -119,13 +119,23 @@ $pg/status
 $pg/stop
 
 # Provision an isolated Nginx web server and test HTTP responses:
-ng=$(environ ng1)
+```bash
+ng=$(environ ng)
 $ng/start
-echo "Serving on: $($ng/print_address)"
 curl -Is "http://$($ng/print_address)" | grep "HTTP"
 $ng/status
 $ng/stop
 ```
+
+---
+
+## Audit Your Own Project
+
+Curious how much verification friction and **AI Closed-Loop Tax** your codebase imposes on autonomous coding agents?
+
+Don't take our word for it—let your own AI agent diagnose your repository. Clone this project alongside yours and paste our turnkey audit prompt into your favorite agent (Gemini CLI, Claude Code, Cursor, Devin, Aider):
+
+👉 **[Audit Your Project with AI (Step-by-Step Guide)](AUDIT_YOUR_PROJECT.md)**
 
 ---
 
@@ -135,6 +145,9 @@ $ng/stop
 * Explore the architectural blueprints in **[PATTERNS.md](PATTERNS.md)**.
 * Read the **[FAQ](FAQ.md)** for common questions and practical clarifications.
 * Review **[CTO Hints on AI ROI](CTO_HINTS_ON_AI_ROI.md)** for executive heuristics on unlocking autonomous agent velocity through noise-free verification and topology freedom.
+* Read forensic architectural teardowns in **[Case Studies: The AI Closed-Loop Tax](CASE_STUDIES_AI_TAX/README.md)**.
+* Audit your own repository using our turnkey AI agent prompt in **[AUDIT_YOUR_PROJECT.md](AUDIT_YOUR_PROJECT.md)**.
+* Explore active research questions, topology caching, and concurrency frontiers in **[Future Explorations](FUTURE_EXPLORATIONS.md)**.
 * Inspect **[andrii-suse/environ](https://github.com/andrii-suse/environ)** for a minimal, unprivileged Unix reference implementation of these Grounded Systems patterns built entirely on standard system tools (`bash`, `m4`).
 
 ---
@@ -147,4 +160,7 @@ This project and its manifestos are released under the [Creative Commons Attribu
 
 ## Disclaimer
 
-*The views, patterns, and opinions expressed in this project represent the personal technical perspectives of the author(s) as individual open-source contributors, and do not necessarily represent the official position, architecture, or policy of SUSE or any other organization.*
+* **Personal Capacity & Employers:** The views, architectural analyses, patterns, and opinions expressed in this project represent solely the personal technical perspectives of the author(s) acting as individual open-source contributors. They do not represent, reflect, or speak for any current, former, or future employer, nor do they constitute the official position, architecture, or policy of SUSE or any other organization.
+* **Independent Technical Research & Nominative Fair Use:** All architectural case studies and evaluations contained in this repository (including analyses of MariaDB, PostgreSQL, Redis, Gitea, openQA, OpenSSH, and others) are based entirely on publicly available open-source repositories, documentation, and commit histories. These evaluations are conducted strictly for independent technical, architectural, and educational research. All trademarks, service marks, product names, and company logos mentioned belong to their respective owners and are used solely under nominative fair use for identification and descriptive purposes.
+* **AI-Assisted Research & Continuous Verification:** Case studies incorporate human-directed, AI-assisted code analysis of public source repositories. Citations are verified against specific repository checkouts, and community contributions to update evolving upstream patterns are welcomed.
+* **No Confidential Information:** This work contains no proprietary, confidential, or non-public information of any commercial entity or organization.
