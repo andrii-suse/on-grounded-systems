@@ -22,6 +22,7 @@
 | **[Gitea](GITEA.md)** | In-Process Captivity & Single-Node Blind Spots | **External Open-Source Teardown** | Package-level global singletons force remote push mirroring tests to mirror *to itself* on the same loopback port (`mirror_push_test.go:49`). |
 | **[GitLab](GITLAB.md)** | Multi-Service Federation & Ambient GDK Locks | **The Monolithic Federation Teardown** | Local tests demand an ambient GDK monolith with static ports and in-test Go compilation; full CI verification requires an astounding 184 parallel container runner shards. |
 | **[openQA & os-autoinst](OPENQA.md)** | Companion Service Split & Mock Engine Drift | **External Open-Source Teardown** | Worker integration tests mock the test engine via `dummy-isotovideo.sh` dumping static JSON; fullstack tests warn `set FULLSTACK=1 (be careful)`. |
+| **[Kubernetes](KUBERNETES.md)** | Infrastructure Kernel Demarcation & Native Host UI Verification | **Scope Demarcation & Layer Boundaries** | Does not qualify in scope for unprivileged grounded slots because full cluster verification requires kernel namespaces, cgroups, root, and CNI/CRI virtualization; by contrast, its official UI (`kubernetes/dashboard`) verifies its frontend suite natively in unprivileged user space using Node.js, Jest, and Cypress without containers. |
 
 ---
 
